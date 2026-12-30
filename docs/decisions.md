@@ -5,7 +5,7 @@ Each entry: what was decided, why, and what it gives up.
 ## Accepted
 
 ### D1. General rules in code and Markdown, terms in the booking
-Rules that apply to every booking are written in Markdown with stable IDs and implemented in code: operator cancellation (D3), boundaries and rounding (D10), no-show and late refund (D11), and the limits of a date change (D6). Percentages and deadlines belong to each booking (D9). The calculator returns the policy IDs and the booking term it applied, and a test checks that the IDs exist.
+Rules that apply to every booking are written in Markdown with stable IDs and implemented in code: operator cancellation (D3), boundaries and rounding (D10), no-show and late refund (D11), and the limits of a date change (D6) and of the refunds after it (D18). Percentages and deadlines belong to each booking (D9). The calculator returns the policy IDs and the booking term it applied, and a test checks that the IDs exist.
 - **Why:** rules stay testable and policies read naturally, while each booking keeps its own conditions.
 - **Gives up:** two places to maintain for the general rules. The test catches missing IDs, not wording that contradicts the code.
 

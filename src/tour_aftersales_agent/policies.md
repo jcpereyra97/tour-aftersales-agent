@@ -18,6 +18,10 @@ A passenger who does not show up gets back the price minus the no-show charge of
 
 A date change moves a passenger to another departure of the same tour at the same price. The deadline and the fee are terms of the booking. Some bookings do not allow date changes.
 
+## REFUND-CAP: Refund after a date change
+
+After a date change chosen by the customer, a later refund cannot exceed the percentage that applied when the change was made. If there are several changes, the lowest percentage applies. If the operator cancels, the refund is still 100%, and choosing the free date change does not lower later refunds.
+
 ## DEADLINES: How deadlines are counted
 
 Deadlines are counted in hours before the departure time and are inclusive. With a deadline of 48 hours, a request made exactly 48 hours before departure is on time.

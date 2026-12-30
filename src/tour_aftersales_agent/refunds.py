@@ -32,17 +32,22 @@ def calculate_refund(
     *,
     operator_cancelled: bool,
     no_show: bool,
+    refund_cap_percent: int,
 ) -> Refund:
     """Return the refund for one passenger.
 
     The cause is derived from recorded facts, in order of precedence: the operator
     cancelled the departure, the passenger did not show up, the customer cancels now.
 
+    `refund_cap_percent` is the cap stored by earlier date changes, or 100 if there
+    are none. It only limits refund tiers: the late refund is never above a valid cap.
+
     Raise ValueError if the facts allow no refund calculation: a no-show before
     departure, or a customer cancellation after it.
     """
     if price_cents < 0:
         raise ValueError("Price cannot be negative")
+    terms.check_refund_cap(refund_cap_percent)
     departure_at, now = to_utc(departure_at), to_utc(now)
 
     if operator_cancelled:
@@ -60,8 +65,12 @@ def calculate_refund(
     policy_ids = ["DEADLINES"] if terms.refund_tiers else []
     tier = _open_tier(terms, departure_at, now)
     if tier is None:
+        percent = terms.late_percent
         policy_ids.append("LATE-REFUND")
-    percent = terms.late_percent if tier is None else tier.percent
+    else:
+        percent = min(tier.percent, refund_cap_percent)
+        if percent < tier.percent:
+            policy_ids.append("REFUND-CAP")
     return _refund(price_cents, percent, Cause.CUSTOMER_CANCELLATION, policy_ids, tier)
 
 

@@ -28,6 +28,7 @@ def refund_at(
     departure=DEPARTURE,
     operator_cancelled=False,
     no_show=False,
+    cap=100,
 ):
     return calculate_refund(
         price,
@@ -36,6 +37,7 @@ def refund_at(
         now,
         operator_cancelled=operator_cancelled,
         no_show=no_show,
+        refund_cap_percent=cap,
     )
 
 
@@ -157,12 +159,48 @@ def test_rejects_no_show_before_departure():
     assert refund_at(flexible(50), DEPARTURE, no_show=True).cause == Cause.NO_SHOW
 
 
+@pytest.mark.parametrize(
+    ("cap", "percent", "policy_ids"),
+    [
+        pytest.param(100, 100, ("DEADLINES",), id="no cap"),
+        pytest.param(50, 50, ("DEADLINES", "REFUND-CAP"), id="cap below the tier"),
+    ],
+)
+def test_cap_limits_the_refund_tier(cap, percent, policy_ids):
+    refund = refund_at(standard(100), DEPARTURE - timedelta(days=30), cap=cap)
+
+    assert refund.percent == percent
+    assert refund.tier == RefundTier(percent=100, hours_before=168)
+    assert refund.policy_ids == policy_ids
+
+
+def test_cap_equal_to_the_tier_is_not_cited():
+    refund = refund_at(standard(100), DEPARTURE - timedelta(hours=72), cap=50)
+
+    assert refund.percent == 50
+    assert refund.policy_ids == ("DEADLINES",)
+
+
+def test_operator_cancellation_ignores_the_cap():
+    refund = refund_at(standard(100), DEPARTURE, cap=0, operator_cancelled=True)
+
+    assert refund.percent == 100
+    assert refund.policy_ids == ("OPERATOR-CANCELLATION",)
+
+
+@pytest.mark.parametrize(("terms", "cap"), [(standard(50), 49), (standard(100), 101)])
+def test_rejects_impossible_cap(terms, cap):
+    with pytest.raises(ValueError, match="Refund cap"):
+        refund_at(terms, DEPARTURE, cap=cap)
+
+
 def test_every_returned_policy_id_exists():
     # An odd price, so that every 50% refund is also rounded.
     refunds = [
         refund_at(flexible(50), DEPARTURE, price=9_999),
         refund_at(flexible(50), DEPARTURE, price=9_999, no_show=True),
         refund_at(flexible(50), DEPARTURE, price=9_999, operator_cancelled=True),
+        refund_at(flexible(50), DEPARTURE - timedelta(days=30), cap=50),
     ]
     returned = {policy_id for refund in refunds for policy_id in refund.policy_ids}
 
@@ -171,6 +209,7 @@ def test_every_returned_policy_id_exists():
         "LATE-REFUND",
         "NO-SHOW",
         "OPERATOR-CANCELLATION",
+        "REFUND-CAP",
         "ROUNDING",
     }
     assert returned <= set(load_policies())

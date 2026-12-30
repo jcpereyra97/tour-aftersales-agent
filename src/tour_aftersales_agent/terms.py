@@ -58,3 +58,8 @@ class BookingTerms:
     @property
     def late_percent(self) -> int:
         return 100 - self.no_show_percent
+
+    def check_refund_cap(self, percent: int) -> None:
+        """Reject a cap that no date change under these terms could have set."""
+        if not self.late_percent <= percent <= 100:
+            raise ValueError("Refund cap must be between the late refund and 100")

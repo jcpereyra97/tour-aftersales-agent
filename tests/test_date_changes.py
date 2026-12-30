@@ -17,7 +17,9 @@ NO_CHANGES = BookingTerms(
 )
 
 
-def change_at(terms, now, *, price=PRICE, operator_cancelled=False, no_show=False):
+def change_at(
+    terms, now, *, price=PRICE, operator_cancelled=False, no_show=False, cap=100
+):
     return calculate_date_change(
         price,
         terms,
@@ -25,6 +27,7 @@ def change_at(terms, now, *, price=PRICE, operator_cancelled=False, no_show=Fals
         now,
         operator_cancelled=operator_cancelled,
         no_show=no_show,
+        refund_cap_percent=cap,
     )
 
 
@@ -44,12 +47,77 @@ def test_change_around_the_deadline(terms, deadline_hours, fee):
         assert change.allowed
         assert change.fee_cents == fee
         assert change.term == terms.date_change
-        assert change.policy_ids == ("DATE-CHANGE", "DEADLINES")
+        assert change.policy_ids[:2] == ("DATE-CHANGE", "DEADLINES")
 
     late = change_at(terms, deadline + SECOND)
     assert late.denial == Denial.DEADLINE_PASSED
     assert late.fee_cents is None
+    assert late.refund_cap_percent is None
     assert late.policy_ids == ("DATE-CHANGE", "DEADLINES")
+
+
+def test_changing_the_date_does_not_reopen_the_refund():
+    # The example in D18: Standard, USD 100, 72 h before departure.
+    terms = standard(100)
+    now = DEPARTURE - timedelta(hours=72)
+
+    def cancel(departure, cap):
+        return calculate_refund(
+            PRICE,
+            terms,
+            departure,
+            now,
+            operator_cancelled=False,
+            no_show=False,
+            refund_cap_percent=cap,
+        )
+
+    before = cancel(DEPARTURE, cap=100)
+    change = change_at(terms, now)
+    after = cancel(DEPARTURE + timedelta(days=28), cap=change.refund_cap_percent)
+
+    assert before.amount_cents == after.amount_cents == 5_000
+    assert "REFUND-CAP" in after.policy_ids
+
+
+@pytest.mark.parametrize(
+    ("terms", "hours", "cap", "new_cap", "cites_cap"),
+    [
+        pytest.param(standard(100), 168, 100, 100, False, id="first tier"),
+        pytest.param(standard(100), 72, 100, 50, True, id="second tier"),
+        pytest.param(standard(100), 168, 50, 50, True, id="earlier cap stays"),
+        pytest.param(non_refundable(), 72, 100, 0, False, id="nothing to limit"),
+    ],
+)
+def test_customer_change_sets_the_cap(terms, hours, cap, new_cap, cites_cap):
+    change = change_at(terms, DEPARTURE - timedelta(hours=hours), cap=cap)
+
+    assert change.refund_cap_percent == new_cap
+    assert ("REFUND-CAP" in change.policy_ids) == cites_cap
+
+
+def test_late_refund_can_become_the_cap():
+    # The change deadline is later than the only refund deadline.
+    terms = BookingTerms(
+        refund_tiers=(RefundTier(100, 72),),
+        date_change=DateChangeTerms(10, 24),
+        no_show_percent=50,
+    )
+    change = change_at(terms, DEPARTURE - timedelta(hours=48))
+
+    assert change.refund_cap_percent == 50
+
+
+@pytest.mark.parametrize("cap", [50, 100])
+def test_operator_change_keeps_the_cap(cap):
+    change = change_at(standard(100), DEPARTURE, operator_cancelled=True, cap=cap)
+
+    assert change.refund_cap_percent == cap
+
+
+def test_rejects_impossible_cap():
+    with pytest.raises(ValueError, match="Refund cap"):
+        change_at(standard(50), DEPARTURE, cap=49, operator_cancelled=True)
 
 
 def test_no_refund_but_date_change_allowed():
@@ -61,6 +129,7 @@ def test_no_refund_but_date_change_allowed():
         now,
         operator_cancelled=False,
         no_show=False,
+        refund_cap_percent=100,
     )
     change = change_at(non_refundable(), now)
 

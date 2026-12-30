@@ -12,6 +12,7 @@ def test_loads_every_policy():
         "LATE-REFUND",
         "NO-SHOW",
         "DATE-CHANGE",
+        "REFUND-CAP",
         "DEADLINES",
         "ROUNDING",
     }
