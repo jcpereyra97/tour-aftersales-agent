@@ -121,6 +121,11 @@ The terms of a booking are one JSON column. Our code validates them when they ar
 - **Why:** they never change after booking and are always used as a whole. Corrupt terms raise an error instead of producing a wrong refund.
 - **Gives up:** the database does not validate their content, and searching bookings by a condition is harder.
 
+### D22. Example data has fixed dates
+The example data has its own fixed "now": Monday 15 March 2027 at noon in New York. Each of the 15 designed bookings covers one case, and a test checks its refund and date change fee.
+- **Why:** every case always gives the same result, so evals can be compared across runs.
+- **Gives up:** demos run on a simulated date, not on the real one.
+
 ## Open
 
 None.

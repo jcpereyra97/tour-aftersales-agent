@@ -43,6 +43,7 @@ Add each command here when the task that creates it is done.
 - `uv sync`: install dependencies
 - `docker compose up -d --wait`: start the database (needed by the tests)
 - `uv run alembic upgrade head`: apply the migrations
+- `uv run python -m tour_aftersales_agent.seed`: delete everything in the database and load the example data
 - `uv run pytest`: run the tests
 - `uv run ruff check`: lint
 - `uv run ruff format`: format

@@ -20,7 +20,7 @@ One task per session, 1 hour at most. If a task does not fit, split it instead o
   Done when: the migration runs locally and in CI.
 - [x] **7. Bookings.** Customers, bookings with their terms, and passengers with their refund cap (D18), with constraints.
   Done when: a test stores a booking whose passengers have different statuses and departures, and two bookings with the same fare and different terms.
-- [ ] **8. Scenario seed.** About 15 hand-designed bookings, each with a comment naming the case it covers.
+- [x] **8. Scenario seed.** About 15 hand-designed bookings, each with a comment naming the case it covers.
   Done when: one command loads them, including two bookings on the same Thursday for one customer.
 - [ ] **9. Filler seed.** Generate the rest, up to about 50 bookings, with a fixed random seed.
   Done when: two runs give the same data and no departure exceeds its capacity.
