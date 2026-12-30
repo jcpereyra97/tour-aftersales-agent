@@ -1,0 +1,38 @@
+# Roadmap
+
+## Stage 1: Base (no LLM)
+
+One task per session, 1 hour at most. If a task does not fit, split it instead of extending the session.
+
+- [ ] **1. Project skeleton.** uv project, ruff, pytest, one passing test, GitHub Actions, MIT license.
+  Done when: CI is green on the public repo.
+- [ ] **2. Policies.** Resolve O1. Write the policies in Markdown with stable IDs, plus a small loader.
+  Done when: a test loads every policy and rejects duplicate IDs.
+- [ ] **3. Refunds by fare.** Resolve O3. Pure function for customer cancellations.
+  Done when: tests cover the three fares, just before, at and just after each deadline.
+- [ ] **4. Operator cancellation and no-show.** Add causes and their precedence over the fare.
+  Done when: tests cover weather on a non-refundable fare, and every returned policy ID exists.
+- [ ] **5. Date changes.** Pure function for eligibility and fee.
+  Done when: a test shows a booking with no refund but an allowed date change.
+- [ ] **6. Database.** PostgreSQL in Docker Compose, SQLAlchemy, first Alembic migration with tours and departures.
+  Done when: the migration runs locally and in CI.
+- [ ] **7. Bookings.** Customers, bookings and passengers, with constraints.
+  Done when: a test stores a booking whose passengers have different statuses and departures.
+- [ ] **8. Scenario seed.** About 15 hand-designed bookings, each with a comment naming the case it covers.
+  Done when: one command loads them, including two bookings on the same Thursday for one customer.
+- [ ] **9. Filler seed.** Generate the rest, up to about 50 bookings, with a fixed random seed.
+  Done when: two runs give the same data and no departure exceeds its capacity.
+- [ ] **10. Queries.** Find bookings and check availability.
+  Done when: a test proves that a customer cannot see another customer's booking.
+- [ ] **11. Proposals.** Tables and creation of a proposal with several actions. It changes no booking.
+  Done when: a proposal to cancel two passengers and move two is stored with its amounts and policy IDs.
+- [ ] **12. Execution.** Execute an approved proposal in one transaction, with a unique key.
+  Done when: executing twice refunds once, and a lack of seats leaves everything unchanged.
+- [ ] **13. Stage review.** Test the four hard cases end to end without an LLM. Update the docs.
+  Done when: the four cases pass in CI and the owner can explain each decision.
+
+The four hard cases: ambiguous booking, combined request, operator cancellation on a non-refundable fare, and date change when no refund applies.
+
+## Later stages
+
+Tasks are written when each stage starts. See the scope in `CLAUDE.md`.
