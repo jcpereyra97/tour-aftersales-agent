@@ -6,18 +6,18 @@ One task per session, 1 hour at most. If a task does not fit, split it instead o
 
 - [x] **1. Project skeleton.** uv project, ruff, pytest, one passing test, GitHub Actions, MIT license.
   Done when: CI is green on the public repo.
-- [ ] **2. Policies.** Write the policies in Markdown with stable IDs, plus a small loader.
+- [x] **2. Policies.** Write the general rules (D1) in Markdown with stable IDs, plus a small loader.
   Done when: a test loads every policy and rejects duplicate IDs.
-- [ ] **3. Refunds by fare.** Pure function for customer cancellations, including the late refund (D11).
-  Done when: tests cover the three fares, just before, at and just after each deadline.
+- [ ] **3. Refunds from booking terms.** Validated terms (D9) and a pure function for customer cancellations, including the late refund (D11).
+  Done when: tests cover the three templates and one custom set of terms, just before, at and just after each deadline, and invalid terms are rejected.
 - [ ] **4. Operator cancellation and no-show.** Add causes and their precedence over the fare.
   Done when: tests cover weather on a non-refundable fare, no-show charges of 50% and 100%, and every returned policy ID exists.
-- [ ] **5. Date changes.** Pure function for eligibility and fee.
+- [ ] **5. Date changes.** Pure function for eligibility and fee, from the booking terms.
   Done when: a test shows a booking with no refund but an allowed date change.
 - [ ] **6. Database.** PostgreSQL in Docker Compose, SQLAlchemy, first Alembic migration with tours and departures.
   Done when: the migration runs locally and in CI.
-- [ ] **7. Bookings.** Customers, bookings and passengers, with constraints.
-  Done when: a test stores a booking whose passengers have different statuses and departures.
+- [ ] **7. Bookings.** Customers, bookings with their terms, and passengers, with constraints.
+  Done when: a test stores a booking whose passengers have different statuses and departures, and two bookings with the same fare and different terms.
 - [ ] **8. Scenario seed.** About 15 hand-designed bookings, each with a comment naming the case it covers.
   Done when: one command loads them, including two bookings on the same Thursday for one customer.
 - [ ] **9. Filler seed.** Generate the rest, up to about 50 bookings, with a fixed random seed.
