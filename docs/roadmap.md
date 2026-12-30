@@ -10,7 +10,7 @@ One task per session, 1 hour at most. If a task does not fit, split it instead o
   Done when: a test loads every policy and rejects duplicate IDs.
 - [x] **3. Refunds from booking terms.** Validated terms (D9) and a pure function for customer cancellations, including the late refund (D11).
   Done when: tests cover the three templates and one custom set of terms, just before, at and just after each deadline, and invalid terms are rejected.
-- [ ] **4. Operator cancellation and no-show.** Add causes and their precedence over the fare.
+- [x] **4. Operator cancellation and no-show.** Add causes and their precedence over the fare.
   Done when: tests cover weather on a non-refundable fare, no-show charges of 50% and 100%, and every returned policy ID exists.
 - [ ] **5. Date changes.** Pure function for eligibility and fee, from the booking terms.
   Done when: a test shows a booking with no refund but an allowed date change.

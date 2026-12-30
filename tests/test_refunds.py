@@ -5,7 +5,7 @@ import pytest
 
 from tour_aftersales_agent.fares import flexible, non_refundable, standard
 from tour_aftersales_agent.policies import load_policies
-from tour_aftersales_agent.refunds import refund_customer_cancellation
+from tour_aftersales_agent.refunds import Cause, calculate_refund
 from tour_aftersales_agent.terms import BookingTerms, DateChangeTerms, RefundTier
 
 DEPARTURE = datetime(2027, 3, 18, 12, 0, tzinfo=UTC)
@@ -20,8 +20,23 @@ CUSTOM = BookingTerms(
 )
 
 
-def refund_at(terms, now, price=PRICE):
-    return refund_customer_cancellation(price, terms, DEPARTURE, now)
+def refund_at(
+    terms,
+    now,
+    *,
+    price=PRICE,
+    departure=DEPARTURE,
+    operator_cancelled=False,
+    no_show=False,
+):
+    return calculate_refund(
+        price,
+        terms,
+        departure,
+        now,
+        operator_cancelled=operator_cancelled,
+        no_show=no_show,
+    )
 
 
 @pytest.mark.parametrize(
@@ -60,6 +75,7 @@ def test_reports_the_tier_applied():
     refund = refund_at(standard(100), DEPARTURE - timedelta(hours=72))
 
     assert refund.amount_cents == 5_000
+    assert refund.cause == Cause.CUSTOMER_CANCELLATION
     assert refund.tier == RefundTier(percent=50, hours_before=48)
     assert refund.policy_ids == ("DEADLINES",)
 
@@ -93,11 +109,71 @@ def test_rounds_to_the_nearest_cent(price, percent, expected):
     assert refund.policy_ids == ("DEADLINES", "ROUNDING")
 
 
-def test_every_returned_policy_id_exists():
-    refund = refund_at(flexible(50), DEPARTURE, price=9_999)
+@pytest.mark.parametrize("hours", [240, 1, -1])
+def test_operator_cancellation_refunds_a_non_refundable_fare(hours):
+    # For example, the operator cancels because of the weather.
+    refund = refund_at(
+        non_refundable(), DEPARTURE - timedelta(hours=hours), operator_cancelled=True
+    )
 
-    assert refund.policy_ids == ("DEADLINES", "LATE-REFUND", "ROUNDING")
-    assert set(refund.policy_ids) <= set(load_policies())
+    assert refund.amount_cents == PRICE
+    assert refund.cause == Cause.OPERATOR_CANCELLATION
+    assert refund.tier is None
+    assert refund.policy_ids == ("OPERATOR-CANCELLATION",)
+
+
+def test_operator_cancellation_overrides_a_no_show():
+    refund = refund_at(
+        standard(100), DEPARTURE + SECOND, operator_cancelled=True, no_show=True
+    )
+
+    assert refund.amount_cents == PRICE
+    assert refund.cause == Cause.OPERATOR_CANCELLATION
+
+
+@pytest.mark.parametrize(
+    ("terms", "expected"),
+    [
+        pytest.param(flexible(50), 5_000, id="flexible, charge 50"),
+        pytest.param(flexible(100), 0, id="flexible, charge 100"),
+        pytest.param(standard(50), 5_000, id="standard, charge 50"),
+        pytest.param(standard(100), 0, id="standard, charge 100"),
+        pytest.param(non_refundable(), 0, id="non-refundable"),
+    ],
+)
+def test_no_show_pays_the_charge(terms, expected):
+    refund = refund_at(terms, DEPARTURE + timedelta(days=1), no_show=True)
+
+    assert refund.amount_cents == expected
+    assert refund.cause == Cause.NO_SHOW
+    assert refund.tier is None
+    assert refund.policy_ids == ("NO-SHOW",)
+
+
+def test_rejects_no_show_before_departure():
+    with pytest.raises(ValueError, match="before departure"):
+        refund_at(flexible(50), DEPARTURE - SECOND, no_show=True)
+
+    assert refund_at(flexible(50), DEPARTURE, no_show=True).cause == Cause.NO_SHOW
+
+
+def test_every_returned_policy_id_exists():
+    # An odd price, so that every 50% refund is also rounded.
+    refunds = [
+        refund_at(flexible(50), DEPARTURE, price=9_999),
+        refund_at(flexible(50), DEPARTURE, price=9_999, no_show=True),
+        refund_at(flexible(50), DEPARTURE, price=9_999, operator_cancelled=True),
+    ]
+    returned = {policy_id for refund in refunds for policy_id in refund.policy_ids}
+
+    assert returned == {
+        "DEADLINES",
+        "LATE-REFUND",
+        "NO-SHOW",
+        "OPERATOR-CANCELLATION",
+        "ROUNDING",
+    }
+    assert returned <= set(load_policies())
 
 
 def test_deadline_counts_real_hours_across_a_clock_change():
@@ -108,9 +184,7 @@ def test_deadline_counts_real_hours_across_a_clock_change():
     deadline = datetime(2027, 3, 13, 9, 0, tzinfo=new_york)
 
     def percent_at(now):
-        return refund_customer_cancellation(
-            PRICE, flexible(100), departure, now
-        ).percent
+        return refund_at(flexible(100), now, departure=departure).percent
 
     assert percent_at(deadline) == 100
     assert percent_at(deadline + SECOND) == 0
@@ -130,6 +204,6 @@ def test_rejects_naive_datetimes():
     naive = DEPARTURE.replace(tzinfo=None)
 
     with pytest.raises(ValueError, match="timezone-aware"):
-        refund_customer_cancellation(PRICE, flexible(50), naive, DEPARTURE)
+        refund_at(flexible(50), DEPARTURE, departure=naive)
     with pytest.raises(ValueError, match="timezone-aware"):
-        refund_customer_cancellation(PRICE, flexible(50), DEPARTURE, naive)
+        refund_at(flexible(50), naive)

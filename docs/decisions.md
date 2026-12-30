@@ -80,6 +80,11 @@ General policies live in `src/tour_aftersales_agent/policies.md`, one heading pe
 - **Why:** an ID such as `LATE-REFUND` is readable in traces, tests and citations, and a wrong citation is easy to spot. A few short rules read better together.
 - **Gives up:** a name can become outdated if its rule changes meaning, and the file gets long if the policies grow.
 
+### D14. The cause is derived from facts
+There is one refund function. It receives whether the operator cancelled the departure and whether the passenger was a no-show, and picks the cause in this order: operator cancellation, no-show, customer cancellation.
+- **Why:** the precedence is in one place, and neither the caller nor the LLM can choose a more convenient cause.
+- **Gives up:** the caller must look up both facts, even for a simple cancellation.
+
 ## Open
 
 None.
