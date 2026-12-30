@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from tour_aftersales_agent.database import make_engine
 from tour_aftersales_agent.fares import flexible, non_refundable, standard
+from tour_aftersales_agent.filler import add_filler
 from tour_aftersales_agent.models import (
     Base,
     Booking,
@@ -40,6 +41,9 @@ def reset(session: Session) -> None:
     tables = ", ".join(table.name for table in Base.metadata.sorted_tables)
     session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY"))
     add_scenarios(session)
+    # Scenarios first, so that their IDs do not depend on the filler.
+    session.flush()
+    add_filler(session, REFERENCE_NOW)
     session.flush()
 
 

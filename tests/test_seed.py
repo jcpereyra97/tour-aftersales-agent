@@ -5,11 +5,13 @@ import pytest
 from sqlalchemy.orm import Session
 
 from tour_aftersales_agent.date_changes import Denial, calculate_date_change
-from tour_aftersales_agent.models import Booking, Departure, PassengerStatus
+from tour_aftersales_agent.filler import DEPARTURE_DAYS, TOURS
+from tour_aftersales_agent.models import Booking, Departure, PassengerStatus, Tour
 from tour_aftersales_agent.refunds import calculate_refund
 from tour_aftersales_agent.seed import REFERENCE_NOW, reset
 
 BOOKED = PassengerStatus.BOOKED
+FILLER_TOURS = [name for name, *_ in TOURS]
 
 
 @pytest.fixture(scope="module")
@@ -121,3 +123,39 @@ def test_already_cancelled_passenger(seeded):
 
 def test_no_departure_exceeds_its_capacity(seeded):
     assert all(seats_left(departure) >= 0 for departure in seeded.query(Departure))
+
+
+def test_filler_does_not_touch_the_designed_cases(seeded):
+    def used_by(prefix):
+        bookings = seeded.query(Booking).filter(Booking.reference.startswith(prefix))
+        customers, tours = set(), set()
+        for booking in bookings:
+            customers.add(booking.customer.name)
+            tours |= {p.departure.tour.name for p in booking.passengers}
+        return bookings.count(), customers, tours
+
+    designed_count, designed_customers, designed_tours = used_by("BK-1")
+    filler_count, filler_customers, filler_tours = used_by("BK-2")
+
+    assert (designed_count, filler_count) == (15, 35)
+    assert not designed_customers & filler_customers
+    assert not designed_tours & filler_tours
+
+
+def test_filler_keeps_departures_without_passengers(seeded):
+    departures = seeded.query(Departure).join(Tour).filter(Tour.name.in_(FILLER_TOURS))
+
+    assert departures.count() == len(FILLER_TOURS) * len(DEPARTURE_DAYS)
+    assert any(not departure.passengers for departure in departures)
+
+
+def test_filler_statuses_fit_the_departure_time(seeded):
+    departed = Counter()
+    upcoming = Counter()
+    for booking in seeded.query(Booking).filter(Booking.reference.startswith("BK-2")):
+        for p in booking.passengers:
+            counter = departed if p.departure.departs_at < REFERENCE_NOW else upcoming
+            counter[p.status] += 1
+
+    assert set(departed) == {BOOKED, PassengerStatus.NO_SHOW}
+    assert set(upcoming) == {BOOKED, PassengerStatus.CANCELLED}

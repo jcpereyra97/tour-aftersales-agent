@@ -22,7 +22,7 @@ One task per session, 1 hour at most. If a task does not fit, split it instead o
   Done when: a test stores a booking whose passengers have different statuses and departures, and two bookings with the same fare and different terms.
 - [x] **8. Scenario seed.** About 15 hand-designed bookings, each with a comment naming the case it covers.
   Done when: one command loads them, including two bookings on the same Thursday for one customer.
-- [ ] **9. Filler seed.** Generate the rest, up to about 50 bookings, with a fixed random seed.
+- [x] **9. Filler seed.** Generate the rest, up to about 50 bookings, with a fixed random seed.
   Done when: two runs give the same data and no departure exceeds its capacity.
 - [ ] **10. Queries.** Find bookings and check availability.
   Done when: a test proves that a customer cannot see another customer's booking.
