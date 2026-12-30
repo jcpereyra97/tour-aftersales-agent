@@ -4,6 +4,12 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 
+def _require_integers(*values: int) -> None:
+    """Terms are read from JSON, where 50.0 or "50" could replace 50 unnoticed."""
+    if any(type(value) is not int for value in values):
+        raise ValueError("Terms must use whole numbers")
+
+
 @dataclass(frozen=True)
 class RefundTier:
     """Refund this percentage up to this many hours before departure."""
@@ -12,6 +18,7 @@ class RefundTier:
     hours_before: int
 
     def __post_init__(self) -> None:
+        _require_integers(self.percent, self.hours_before)
         if not 1 <= self.percent <= 100:
             raise ValueError("Refund percentage must be between 1 and 100")
         if self.hours_before < 0:
@@ -26,6 +33,7 @@ class DateChangeTerms:
     hours_before: int
 
     def __post_init__(self) -> None:
+        _require_integers(self.fee_percent, self.hours_before)
         if not 0 <= self.fee_percent <= 100:
             raise ValueError("Date change fee must be between 0 and 100")
         if self.hours_before < 0:
@@ -44,6 +52,7 @@ class BookingTerms:
     no_show_percent: int
 
     def __post_init__(self) -> None:
+        _require_integers(self.no_show_percent)
         if self.no_show_percent not in (50, 100):
             raise ValueError("No-show charge must be 50 or 100")
         for earlier, later in pairwise(self.refund_tiers):

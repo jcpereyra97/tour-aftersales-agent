@@ -41,6 +41,16 @@ def test_rejects_no_show_charge_other_than_50_or_100(percent):
         make_terms(no_show_percent=percent)
 
 
+@pytest.mark.parametrize("value", [50.0, "50", True])
+def test_rejects_values_that_are_not_integers(value):
+    with pytest.raises(ValueError, match="whole numbers"):
+        RefundTier(value, 24)
+    with pytest.raises(ValueError, match="whole numbers"):
+        DateChangeTerms(value, 24)
+    with pytest.raises(ValueError, match="whole numbers"):
+        make_terms(no_show_percent=value)
+
+
 @pytest.mark.parametrize(("percent", "hours"), [(0, 24), (101, 24), (50, -1)])
 def test_rejects_invalid_refund_tier(percent, hours):
     with pytest.raises(ValueError, match="Refund"):

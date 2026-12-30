@@ -116,6 +116,11 @@ Departure times are stored in UTC, and each tour stores its timezone. The databa
 - **Why:** PostgreSQL does not keep the original timezone, and "my Thursday tour" depends on the local day.
 - **Gives up:** showing a departure always needs its tour.
 
+### D21. Booking terms are stored as JSON
+The terms of a booking are one JSON column. Our code validates them when they are created and again when they are read.
+- **Why:** they never change after booking and are always used as a whole. Corrupt terms raise an error instead of producing a wrong refund.
+- **Gives up:** the database does not validate their content, and searching bookings by a condition is harder.
+
 ## Open
 
 None.
