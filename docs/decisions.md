@@ -58,7 +58,7 @@ The booking stores its refund tiers (percentage and hours before departure), its
 - **Gives up:** terms are data, so they must be validated, and the seed is longer. The deadline is not directly visible in the database.
 
 ### D10. Boundaries and rounding
-Deadlines are inclusive: exactly 48 h before still counts. Half cents round in the customer's favor.
+Deadlines are inclusive: exactly 48 h before still counts. Half cents round in the customer's favor; any other fraction goes to the nearest cent. Hours are real elapsed hours, so a clock change does not shorten or extend a deadline.
 - **Why:** boundary cases have one defined answer, and doubts favor the customer.
 - **Gives up:** at most one cent per calculation.
 
@@ -71,7 +71,7 @@ Every booking is prepaid and stores a no-show charge as a percentage of the pric
 - **Gives up:** bookings paid on the day, which would need balances and collections.
 
 ### D12. Terms that reward waiting are rejected
-A booking cannot be created if any refund tier is lower than its late refund (100% minus the no-show charge). For example, a 30% tier with a 50% no-show charge is invalid, because the late refund would be 50%.
+A booking cannot be created if any refund tier is lower than its late refund (100% minus the no-show charge). For example, a 30% tier with a 50% no-show charge is invalid, because the late refund would be 50%. For the same reason, a later tier cannot pay more than an earlier one.
 - **Why:** cancelling later must never pay more than cancelling earlier.
 - **Gives up:** representing such terms, even if an agency wanted to sell them.
 
