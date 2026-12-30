@@ -4,7 +4,7 @@ These rules apply to every booking. Refund percentages, deadlines, date change f
 
 ## OPERATOR-CANCELLATION: Cancellation by the operator
 
-If the operator cancels a departure for any reason, including weather, the customer chooses between a 100% refund and a free date change. This applies even if the terms of the booking allow no refund. No charge applies.
+If the operator cancels a departure for any reason, including weather, the customer chooses between a 100% refund and a free date change. This applies even if the terms of the booking allow no refund. No charge applies. Passengers who had already cancelled get no further refund.
 
 ## LATE-REFUND: Cancellation after the last refund deadline
 

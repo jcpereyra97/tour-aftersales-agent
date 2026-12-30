@@ -85,6 +85,11 @@ There is one refund function. It receives whether the operator cancelled the dep
 - **Why:** the precedence is in one place, and neither the caller nor the LLM can choose a more convenient cause.
 - **Gives up:** the caller must look up both facts, even for a simple cancellation.
 
+### D15. A cancelled passenger stays closed
+If the operator cancels a departure after a passenger was already cancelled, that passenger gets no further refund.
+- **Why:** the cancellation was settled under the terms that applied at that time.
+- **Gives up:** a customer who cancelled shortly before the operator did gets less than one who waited.
+
 ## Open
 
 None.
