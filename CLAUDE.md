@@ -38,4 +38,9 @@ Current tasks: `docs/roadmap.md`. Do not start a later task or stage early.
 
 ## Commands
 
-None yet. Add each command here when the task that creates it is done.
+Add each command here when the task that creates it is done.
+
+- `uv sync`: install dependencies
+- `uv run pytest`: run the tests
+- `uv run ruff check`: lint
+- `uv run ruff format`: format

@@ -33,9 +33,11 @@ This includes policies and customer messages.
 
 | Fare | Refund | Date change |
 |---|---|---|
-| Flexible | 100% up to 24 h before; then 0% | Free up to 24 h before |
-| Standard | 100% up to 7 days before; 50% up to 48 h; then 0% | 10% fee up to 48 h before |
+| Flexible | 100% up to 24 h before; then the late refund | Free up to 24 h before |
+| Standard | 100% up to 7 days before; 50% up to 48 h; then the late refund | 10% fee up to 48 h before |
 | Non-refundable | 0% | 20% fee up to 72 h before |
+
+The late refund is 100% minus the no-show charge of the booking (see D11).
 
 Date changes stay within the same tour and at the same price.
 
@@ -51,10 +53,19 @@ The booking stores its fare and the terms version. Code derives the deadlines fr
 - **Why:** Standard has two deadlines, and stored dates would have to be updated whenever the departure changes.
 - **Gives up:** the deadline is not directly visible in the database.
 
+### D10. Boundaries and rounding
+Deadlines are inclusive: exactly 48 h before still counts. Half cents round in the customer's favor.
+- **Why:** boundary cases have one defined answer, and doubts favor the customer.
+- **Gives up:** at most one cent per calculation.
+
+### D11. No-show charge
+Every booking is prepaid and stores a no-show charge as a percentage of the price: 50 or 100 for Flexible and Standard, always 100 for Non-refundable. It is separate from the cancellation policy and applies per passenger.
+- A no-show gets back the price minus the charge. Date changes are no longer possible, because every deadline in D6 has passed.
+- Cancelling late never costs more than not showing up, so the late refund in D6 uses the same charge.
+- If the operator cancelled the departure, D3 applies and there is no charge.
+- **Why:** without the second rule, a customer with a 50% charge would do better by not telling the agency.
+- **Gives up:** bookings paid on the day, which would need balances and collections.
+
 ## Open
 
-### O1. No-show terms (before task 2)
-The owner asked for a no-show rule. Proposed: a no-show is a passenger status, not a fare. It gives a 0% refund and no date change on every fare, unless the operator cancelled the departure.
-
-### O3. Boundaries and rounding (before task 3)
-Proposed: deadlines are inclusive (exactly 48 h before still counts), and half cents round in the customer's favor.
+None.

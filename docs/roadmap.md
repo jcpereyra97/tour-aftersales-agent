@@ -6,12 +6,12 @@ One task per session, 1 hour at most. If a task does not fit, split it instead o
 
 - [ ] **1. Project skeleton.** uv project, ruff, pytest, one passing test, GitHub Actions, MIT license.
   Done when: CI is green on the public repo.
-- [ ] **2. Policies.** Resolve O1. Write the policies in Markdown with stable IDs, plus a small loader.
+- [ ] **2. Policies.** Write the policies in Markdown with stable IDs, plus a small loader.
   Done when: a test loads every policy and rejects duplicate IDs.
-- [ ] **3. Refunds by fare.** Resolve O3. Pure function for customer cancellations.
+- [ ] **3. Refunds by fare.** Pure function for customer cancellations, including the late refund (D11).
   Done when: tests cover the three fares, just before, at and just after each deadline.
 - [ ] **4. Operator cancellation and no-show.** Add causes and their precedence over the fare.
-  Done when: tests cover weather on a non-refundable fare, and every returned policy ID exists.
+  Done when: tests cover weather on a non-refundable fare, no-show charges of 50% and 100%, and every returned policy ID exists.
 - [ ] **5. Date changes.** Pure function for eligibility and fee.
   Done when: a test shows a booking with no refund but an allowed date change.
 - [ ] **6. Database.** PostgreSQL in Docker Compose, SQLAlchemy, first Alembic migration with tours and departures.
