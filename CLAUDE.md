@@ -41,6 +41,8 @@ Current tasks: `docs/roadmap.md`. Do not start a later task or stage early.
 Add each command here when the task that creates it is done.
 
 - `uv sync`: install dependencies
+- `docker compose up -d --wait`: start the database (needed by the tests)
+- `uv run alembic upgrade head`: apply the migrations
 - `uv run pytest`: run the tests
 - `uv run ruff check`: lint
 - `uv run ruff format`: format

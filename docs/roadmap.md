@@ -16,7 +16,7 @@ One task per session, 1 hour at most. If a task does not fit, split it instead o
   Done when: a test shows a booking with no refund but an allowed date change.
 - [x] **5b. Refund cap after a date change.** Apply D18 in the refund and date change functions, and state it in the policies.
   Done when: a test shows that changing the date and then cancelling refunds no more than the percentage in force before the change.
-- [ ] **6. Database.** PostgreSQL in Docker Compose, SQLAlchemy, first Alembic migration with tours and departures.
+- [x] **6. Database.** PostgreSQL in Docker Compose, SQLAlchemy, first Alembic migration with tours and departures.
   Done when: the migration runs locally and in CI.
 - [ ] **7. Bookings.** Customers, bookings with their terms, and passengers with their refund cap (D18), with constraints.
   Done when: a test stores a booking whose passengers have different statuses and departures, and two bookings with the same fare and different terms.

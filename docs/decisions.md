@@ -106,6 +106,16 @@ After a date change chosen by the customer, a later refund cannot exceed the per
 - **Rejected:** no refund at all after a change, because it is too harsh.
 - **Gives up:** a customer who changed in good faith and then has a real problem is also limited.
 
+### D19. Tests use a real PostgreSQL
+Database tests run against the PostgreSQL in `compose.yaml`, locally and in CI, in a separate database that is recreated on each run. The tables come from the migrations, and each test is rolled back.
+- **Why:** constraints, locks and transactions are part of the design (D8), and SQLite would behave differently.
+- **Gives up:** the full test suite needs Docker running.
+
+### D20. Departures in UTC, timezone on the tour
+Departure times are stored in UTC, and each tour stores its timezone. The database layer rejects datetimes without a timezone.
+- **Why:** PostgreSQL does not keep the original timezone, and "my Thursday tour" depends on the local day.
+- **Gives up:** showing a departure always needs its tour.
+
 ## Open
 
 None.
