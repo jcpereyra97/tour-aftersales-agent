@@ -90,6 +90,19 @@ If the operator cancels a departure after a passenger was already cancelled, tha
 - **Why:** the cancellation was settled under the terms that applied at that time.
 - **Gives up:** a customer who cancelled shortly before the operator did gets less than one who waited.
 
+### D16. A booking may not allow date changes
+Its date change terms are then empty. If the operator cancels, the free date change of D3 still applies.
+- **Why:** terms belong to each booking, and this is a common restriction.
+- **Gives up:** one more case for the agent to explain.
+
+### D17. A denied date change is a result, not an error
+The calculator returns the reason: no-show, not in the terms, or deadline passed. Errors are left for impossible input, such as a no-show before departure.
+- **Why:** a denial is a normal answer that the agent must explain and cite.
+- **Gives up:** the caller must check `allowed`. The fee is empty when denied, so it cannot be mistaken for a free change.
+
 ## Open
 
-None.
+### O4. Refund after a date change (before task 7)
+Deadlines are counted from the new departure, so a date change can reopen a refund. With Standard terms and a price of USD 100, cancelling 72 h before refunds USD 50. Paying the USD 10 fee to move to a departure a month later and then cancelling refunds USD 100, so the customer ends up with USD 90.
+
+Proposed: a date change chosen by the customer caps later refunds at the percentage in force when the change was made. Each passenger would store that cap. A cancellation by the operator still refunds 100%.

@@ -1,9 +1,10 @@
 """Refund calculation. Pure functions: the current time is always a parameter."""
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime
 from enum import StrEnum
 
+from tour_aftersales_agent.deadlines import is_on_time, to_utc
 from tour_aftersales_agent.terms import BookingTerms, RefundTier
 
 
@@ -42,7 +43,7 @@ def calculate_refund(
     """
     if price_cents < 0:
         raise ValueError("Price cannot be negative")
-    departure_at, now = _to_utc(departure_at), _to_utc(now)
+    departure_at, now = to_utc(departure_at), to_utc(now)
 
     if operator_cancelled:
         return _refund(
@@ -80,15 +81,8 @@ def _refund(
 def _open_tier(
     terms: BookingTerms, departure_at: datetime, now: datetime
 ) -> RefundTier | None:
-    """Return the first tier whose deadline has not passed. Deadlines are inclusive."""
+    """Return the first tier whose deadline has not passed."""
     for tier in terms.refund_tiers:
-        if now <= departure_at - timedelta(hours=tier.hours_before):
+        if is_on_time(now, departure_at, tier.hours_before):
             return tier
     return None
-
-
-def _to_utc(value: datetime) -> datetime:
-    """Convert to UTC, so that subtracting hours is right across clock changes."""
-    if value.utcoffset() is None:
-        raise ValueError("Datetimes must be timezone-aware")
-    return value.astimezone(UTC)

@@ -34,10 +34,13 @@ class DateChangeTerms:
 
 @dataclass(frozen=True)
 class BookingTerms:
-    """Refund tiers go from the earliest deadline to the latest. They may be empty."""
+    """Refund tiers go from the earliest deadline to the latest. They may be empty.
+
+    `date_change` is None if the booking does not allow date changes.
+    """
 
     refund_tiers: tuple[RefundTier, ...]
-    date_change: DateChangeTerms
+    date_change: DateChangeTerms | None
     no_show_percent: int
 
     def __post_init__(self) -> None:
