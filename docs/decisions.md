@@ -100,9 +100,12 @@ The calculator returns the reason: no-show, not in the terms, or deadline passed
 - **Why:** a denial is a normal answer that the agent must explain and cite.
 - **Gives up:** the caller must check `allowed`. The fee is empty when denied, so it cannot be mistaken for a free change.
 
+### D18. A date change caps later refunds
+After a date change chosen by the customer, a later refund cannot exceed the percentage in force when the change was made. If there are several changes, the lowest cap stays. Each passenger stores the cap. A cancellation by the operator still refunds 100%, and the free change it offers sets no new cap.
+- **Why:** deadlines are counted from the new departure, so a change would reopen a refund. With Standard terms and a price of USD 100, cancelling 72 h before refunds USD 50. Without the cap, paying the USD 10 fee to move a month later and then cancelling would leave the customer with USD 90.
+- **Rejected:** no refund at all after a change, because it is too harsh.
+- **Gives up:** a customer who changed in good faith and then has a real problem is also limited.
+
 ## Open
 
-### O4. Refund after a date change (before task 7)
-Deadlines are counted from the new departure, so a date change can reopen a refund. With Standard terms and a price of USD 100, cancelling 72 h before refunds USD 50. Paying the USD 10 fee to move to a departure a month later and then cancelling refunds USD 100, so the customer ends up with USD 90.
-
-Proposed: a date change chosen by the customer caps later refunds at the percentage in force when the change was made. Each passenger would store that cap. A cancellation by the operator still refunds 100%.
+None.

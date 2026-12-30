@@ -14,6 +14,8 @@ One task per session, 1 hour at most. If a task does not fit, split it instead o
   Done when: tests cover weather on a non-refundable fare, no-show charges of 50% and 100%, and every returned policy ID exists.
 - [x] **5. Date changes.** Pure function for eligibility and fee, from the booking terms.
   Done when: a test shows a booking with no refund but an allowed date change.
+- [ ] **5b. Refund cap after a date change.** Apply D18 in the refund and date change functions, and state it in the policies.
+  Done when: a test shows that changing the date and then cancelling refunds no more than the percentage in force before the change.
 - [ ] **6. Database.** PostgreSQL in Docker Compose, SQLAlchemy, first Alembic migration with tours and departures.
   Done when: the migration runs locally and in CI.
 - [ ] **7. Bookings.** Customers, bookings with their terms, and passengers, with constraints.
