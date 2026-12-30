@@ -4,7 +4,7 @@
 
 One task per session, 1 hour at most. If a task does not fit, split it instead of extending the session.
 
-- [ ] **1. Project skeleton.** uv project, ruff, pytest, one passing test, GitHub Actions, MIT license.
+- [x] **1. Project skeleton.** uv project, ruff, pytest, one passing test, GitHub Actions, MIT license.
   Done when: CI is green on the public repo.
 - [ ] **2. Policies.** Write the policies in Markdown with stable IDs, plus a small loader.
   Done when: a test loads every policy and rejects duplicate IDs.
